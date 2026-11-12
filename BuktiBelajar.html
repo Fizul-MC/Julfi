@@ -187,6 +187,9 @@ summary{cursor:pointer;font-weight:500}details p{margin-top:.4rem;color:var(--gr
 table.t{border-collapse:collapse;width:100%;font-size:.92rem;min-width:300px}
 table.t th,table.t td{border:1px solid var(--line);padding:.3rem .6rem;text-align:center}
 table.t th{background:rgba(124,77,255,.35)}
+.r-empty{display:flex;gap:.6rem;align-items:center;color:var(--mut);padding:.3rem .2rem}
+.go.nudge{animation:nudge .5s ease 2}
+@keyframes nudge{50%{transform:scale(1.04);box-shadow:0 0 22px rgba(255,90,110,.7)}}
 /* Responsif */
 @media(max-width:1279px){.cols{grid-template-columns:1fr 1fr}.art{display:none}.tabs{grid-template-columns:1fr 1fr}}
 @media(max-width:1100px){
@@ -245,7 +248,7 @@ table.t th{background:rgba(124,77,255,.35)}
   <div class="wrap">
     <div class="page" id="page-beranda"><div class="panel">
       <div class="ph"><svg class="ic "><use href="#i-home"/></svg><h2>Home</h2></div>
-      <p class="lead">Halo, saya Muhammad Julfikar Al-Hadid, mahasiswa Sistem Informasi semester 1 di Fakultas Komputer Ma'soem University. Website ini berisi biodata saya dan kumpulan kalkulator sebagai bukti belajar mata kuliah Matematika Informatika.</p>
+      <p class="lead">Halo, saya Muhammad Julfikar Al-Hadid, mahasiswa Sistem Informasi semester 1 di Fakultas Komputer. Website ini berisi biodata saya dan kumpulan kalkulator sebagai bukti belajar mata kuliah Matematika Informatika.</p>
       <a class="btn" href="#bukti-belajar">Lihat Bukti Belajar</a>
     </div></div>
 
@@ -303,7 +306,7 @@ table.t th{background:rgba(124,77,255,.35)}
     </div>
   </div>
   <div class="short"><span class="trophy"><svg class="ic "><use href="#i-award"/></svg></span>
-    <div><h4>Penjelasan Singkat</h4><p>Sistem bilangan menentukan banyak digit yang dipakai: biner 0–1, oktal 0–7, desimal 0–9, heksadesimal 0–9 dan A–F. Contoh: 1010 biner = 10 desimal.</p><ul class="more" hidden><li>Heksadesimal: A = 10, B = 11, C = 12, D = 13, E = 14, F = 15.</li><li>Nilai tempat adalah nilai posisi digit. Pada biner: 1, 2, 4, 8, dan seterusnya dari kanan.</li><li>Hasil tampil otomatis saat mengetik. Hanya bilangan bulat tidak negatif.</li></ul></div>
+    <div><h4>Penjelasan Singkat</h4><p>Sistem bilangan menentukan banyak digit yang dipakai: biner 0–1, oktal 0–7, desimal 0–9, heksadesimal 0–9 dan A–F. Contoh: 1010 biner = 10 desimal.</p><ul class="more" hidden><li>Heksadesimal: A = 10, B = 11, C = 12, D = 13, E = 14, F = 15.</li><li>Nilai tempat adalah nilai posisi digit. Pada biner: 1, 2, 4, 8, dan seterusnya dari kanan.</li><li>Hasil tampil setelah tombol Konversi ditekan. Hanya bilangan bulat tidak negatif.</li></ul></div>
     <a class="mlink" href="#materi-bilangan"><svg class="ic"><use href="#i-book"/></svg><span>Baca Materi</span></a><button class="morebtn"><svg class="ic "><use href="#i-bulb"/></svg><span>Pelajari Lebih Lanjut</span></button></div>
 </div><div class="panel-k" id="panel-kombinatorika">
   <div class="calc">
@@ -403,7 +406,11 @@ function show(out,main,steps,note){
 }
 const run=(out,fn)=>{try{fn()}catch(e){$(out).innerHTML=`<div class="r-head bad">${icon("info")}Input belum valid</div><p class="r-err">${e.message}</p>`}};
 
-/* ---------- Modulo ---------- */
+/* Petunjuk di kartu hasil sebelum tombol ditekan */
+const TOMBOL={"mod-out":"Hitung","cg-out":"Periksa Kongruensi","ns-out":"Konversi","cb-out":"Hitung"};
+const kosong=out=>{$(out).innerHTML=`<div class="r-empty">${icon("info")}<span>Hasil dan langkah perhitungan akan tampil di sini setelah kamu menekan tombol <b>${TOMBOL[out]}</b>.</span></div>`};
+
+/* ---------- Level 1: Modulo ---------- */
 function hitungModulo(){run("mod-out",()=>{
   const a=readInt("mod-a","Bilangan a"),m=readModulus("mod-m");
   const q=floorDiv(a,m),r=a-m*q;
@@ -420,7 +427,7 @@ function hitungModulo(){run("mod-out",()=>{
 })}
 on("mod-btn","click",hitungModulo);
 
-/* ---------- Kongruensi ---------- */
+/* ---------- Level 2: Kongruensi ---------- */
 function periksaKongruensi(){run("cg-out",()=>{
   const a=readInt("cg-a","Bilangan a"),b=readInt("cg-b","Bilangan b"),m=readModulus("cg-m");
   const d=a-b,qd=floorDiv(d,m),rd=d-m*qd,ok=rd===0n;
@@ -434,7 +441,7 @@ function periksaKongruensi(){run("cg-out",()=>{
 })}
 on("cg-btn","click",periksaKongruensi);
 
-/* ---------- Sistem Bilangan ---------- */
+/* ---------- Level 5: Sistem Bilangan ---------- */
 const DIGITS="0123456789ABCDEF";
 const BASES=[["Biner",2],["Desimal",10],["Oktal",8],["Heksadesimal",16]];
 function konversi(){run("ns-out",()=>{
@@ -453,10 +460,8 @@ function konversi(){run("ns-out",()=>{
   show("ns-out",`<div class="conv">${grid}</div>`,steps,"Basis adalah banyaknya digit yang dipakai pada sebuah sistem bilangan.");
 })}
 on("ns-btn","click",konversi);
-on("ns-val","input",()=>{$("ns-val").value.trim()?konversi():($("ns-out").innerHTML="")});
-on("ns-base","change",()=>{if($("ns-val").value.trim())konversi()});
 
-/* ---------- Kombinatorika ---------- */
+/* ---------- Level 6: Kombinatorika ---------- */
 const fact=k=>{let x=1n;for(let i=2n;i<=k;i++)x*=i;return x};
 const prod=(n,r)=>{let p=1n;for(let i=0n;i<r;i++)p*=n-i;return p};
 function expand(n,r){
@@ -499,22 +504,21 @@ document.querySelectorAll(".morebtn").forEach(b=>b.addEventListener("click",()=>
   const box=b.closest(".short").querySelector(".more");box.hidden=!box.hidden;
   b.querySelector("span").textContent=box.hidden?"Pelajari Lebih Lanjut":"Sembunyikan";
 }));
-[hitungModulo,periksaKongruensi,konversi,hitungKombinatorika].forEach(fn=>fn());
+Object.keys(TOMBOL).forEach(kosong);
 ready=true;
 
 /* ---------- Contoh cepat & hitung otomatis ---------- */
 document.querySelectorAll(".chip[data-ex]").forEach(c=>c.addEventListener("click",()=>{
   const fm=c.closest(".form"),v=c.dataset.ex.split(",");
   [...fm.querySelectorAll("input,select")].forEach((el,i)=>{if(v[i]!==undefined)el.value=v[i]});
-  fm.querySelector(".go").click();
+  kosong(fm.parentElement.querySelector(".result").id);   // hasil baru muncul setelah tombol ditekan
+  const go=fm.querySelector(".go");go.classList.remove("nudge");void go.offsetWidth;go.classList.add("nudge");
 }));
 document.querySelectorAll(".form").forEach(fm=>{
-  const go=fm.querySelector(".go");
-  fm.addEventListener("input",()=>{   // hitung otomatis jika semua isian sudah lengkap
-    const ok=[...fm.querySelectorAll("input")].every(i=>i.id==="ns-val"?i.value.trim()!=="":/^[+-]?\d+$/.test(i.value.trim()));
-    if(ok) go.click();
-  });
-  fm.addEventListener("change",e=>{if(e.target.tagName==="SELECT") go.click()});
+  // Jika isian diubah, hasil lama dihapus agar tidak membingungkan. Hasil baru muncul setelah tombol ditekan.
+  const out=fm.parentElement.querySelector(".result").id;
+  fm.addEventListener("input",()=>kosong(out));
+  fm.addEventListener("change",()=>kosong(out));
 });
 
 /* ---------- Langit mengikuti scroll: senja menuju malam (hanya opacity & transform) ---------- */
