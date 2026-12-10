@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi Inflasi Harga Buku</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 14px; font-family: Arial, sans-serif; background: #f1f5f9; color: #1e293b; }
+    .container { max-width: 900px; margin: auto; background: white; padding: 24px; border-radius: 14px; box-shadow: 0 5px 20px rgba(15,23,42,.08); }
+    h1 { text-align: center; margin: 0 0 8px; color: #0f766e; font-size: 25px; }
+    .intro { text-align: center; color: #64748b; margin: 0 0 22px; line-height: 1.5; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 14px; }
+    label { display: block; font-weight: bold; margin-bottom: 7px; }
+    input { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
+    button { width: 100%; padding: 13px; margin-top: 18px; border: 0; border-radius: 8px; background: #0f766e; color: white; font-size: 16px; font-weight: bold; cursor: pointer; }
+    button:hover { background: #115e59; }
+    .summary { margin: 20px 0; padding: 16px; background: #f0fdfa; border-radius: 10px; line-height: 1.7; }
+    .summary strong { color: #0f766e; }
+    .table-wrap { overflow-x: auto; max-height: 480px; border: 1px solid #e2e8f0; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    th, td { padding: 10px; text-align: center; border-bottom: 1px solid #e2e8f0; }
+    th { position: sticky; top: 0; background: #ccfbf1; color: #115e59; }
+    tr:nth-child(even) { background: #f8fafc; }
+    .note { color: #64748b; font-size: 13px; line-height: 1.5; margin-top: 14px; }
+    @media (max-width: 480px) { .container { padding: 18px 13px; } h1 { font-size: 21px; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Simulasi Inflasi Harga Buku</h1>
+    <p class="intro">Lihat perubahan harga buku dan daya beli dengan jumlah uang yang tetap.</p>
+
+    <div class="form-grid">
+      <div>
+        <label for="uang">Uang yang dimiliki (Rp)</label>
+        <input id="uang" type="number" min="1" step="1000" value="100000">
+      </div>
+      <div>
+        <label for="hargaAwal">Harga awal buku tahun 2025 (Rp)</label>
+        <input id="hargaAwal" type="number" min="1" step="500" value="10000">
+      </div>
+      <div>
+        <label for="inflasi">Inflasi per tahun (%)</label>
+        <input id="inflasi" type="number" min="0" max="1000" step="0.1" value="5">
+      </div>
+      <div>
+        <label for="tahunAkhir">Tahun akhir</label>
+        <input id="tahunAkhir" type="number" min="2025" max="2125" step="1" value="2035">
+      </div>
+    </div>
+
+    <button type="button" onclick="hitungInflasi()">Hitung Simulasi</button>
+
+    <section class="summary" id="ringkasan" aria-live="polite">
+      <strong>Hasil simulasi:</strong><br>
+      Pada tahun 2035, uang Rp100.000 dapat membeli 6 buku.
+    </section>
+
+    <h2>Perkembangan Harga dan Daya Beli</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tahun</th>
+            <th>Harga per Buku</th>
+            <th>Jumlah Buku</th>
+            <th>Daya Beli</th>
+          </tr>
+        </thead>
+        <tbody id="riwayat"></tbody>
+      </table>
+    </div>
+    <p class="note">
+      Daya beli ditampilkan sebagai persentase dibandingkan tahun 2025 (tahun awal = 100%).
+      Jumlah buku dibulatkan ke bawah karena pembelian dihitung dalam buku utuh.
+      Perhitungan menggunakan inflasi majemuk setiap tahun.
+    </p>
+  </main>
+
+  <script>
+    const formatRupiah = angka => "Rp" + angka.toLocaleString("id-ID", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    });
+
+    function hitungInflasi() {
+      const uang = Number(document.getElementById("uang").value);
+      const hargaAwal = Number(document.getElementById("hargaAwal").value);
+      const inflasi = Number(document.getElementById("inflasi").value);
+      const tahunAkhir = Number(document.getElementById("tahunAkhir").value);
+
+      if (!Number.isFinite(uang) || !Number.isFinite(hargaAwal) ||
+          !Number.isFinite(inflasi) || uang <= 0 || hargaAwal <= 0 ||
+          inflasi < 0 || inflasi > 1000 ||
+          !Number.isInteger(tahunAkhir) || tahunAkhir < 2025 || tahunAkhir > 2125) {
+        alert("Masukkan data yang valid. Tahun akhir harus 2025–2125 dan inflasi 0–1000%.");
+        return;
+      }
+
+      let harga = hargaAwal;
+      let baris = "";
+
+      for (let tahun = 2025; tahun <= tahunAkhir; tahun++) {
+        const jumlahBuku = Math.floor(uang / harga);
+        const dayaBeli = (hargaAwal / harga) * 100;
+
+        baris += `<tr>
+          <td>${tahun}</td>
+          <td>${formatRupiah(harga)}</td>
+          <td>${jumlahBuku} buku</td>
+          <td>${dayaBeli.toFixed(2)}%</td>
+        </tr>`;
+
+        harga *= (1 + inflasi / 100);
+      }
+
+      const hargaAkhir = hargaAwal * Math.pow(1 + inflasi / 100, tahunAkhir - 2025);
+      const jumlahAkhir = Math.floor(uang / hargaAkhir);
+      const dayaBeliAkhir = (hargaAwal / hargaAkhir) * 100;
+
+      document.getElementById("riwayat").innerHTML = baris;
+      document.getElementById("ringkasan").innerHTML =
+        `<strong>Hasil simulasi tahun ${tahunAkhir}:</strong><br>` +
+        `Harga buku: <strong>${formatRupiah(hargaAkhir)}</strong><br>` +
+        `Jumlah buku yang dapat dibeli: <strong>${jumlahAkhir} buku</strong><br>` +
+        `Daya beli tersisa: <strong>${dayaBeliAkhir.toFixed(2)}%</strong>`;
+    }
+
+    hitungInflasi();
+  </script>
+</body>
+  </html>
+      
