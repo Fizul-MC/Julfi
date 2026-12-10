@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi Tabungan Mahasiswa</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 14px; font-family: Arial, sans-serif; background: #f1f5f9; color: #1e293b; }
+    .container { max-width: 850px; margin: auto; background: white; padding: 24px; border-radius: 14px; box-shadow: 0 5px 20px rgba(15,23,42,.08); }
+    h1 { text-align: center; margin: 0 0 8px; color: #1d4ed8; font-size: 25px; }
+    .intro { text-align: center; color: #64748b; margin: 0 0 22px; line-height: 1.5; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 14px; }
+    label { display: block; font-weight: bold; margin-bottom: 7px; }
+    input { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
+    button { width: 100%; padding: 13px; margin-top: 18px; border: 0; border-radius: 8px; background: #2563eb; color: white; font-size: 16px; font-weight: bold; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .result { margin: 20px 0; padding: 16px; background: #eff6ff; border-radius: 10px; text-align: center; }
+    .result strong { display: block; color: #1d4ed8; font-size: 25px; margin-top: 6px; }
+    .table-wrap { overflow-x: auto; max-height: 480px; border: 1px solid #e2e8f0; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 480px; }
+    th, td { padding: 10px; text-align: center; border-bottom: 1px solid #e2e8f0; }
+    th { position: sticky; top: 0; background: #dbeafe; color: #1e40af; }
+    tr:nth-child(even) { background: #f8fafc; }
+    .note { color: #64748b; font-size: 13px; line-height: 1.5; margin-top: 14px; }
+    @media (max-width: 480px) { .container { padding: 18px 13px; } h1 { font-size: 21px; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Simulasi Tabungan Mahasiswa</h1>
+    <p class="intro">Hitung perkembangan tabungan harian untuk kebutuhan kuliah.</p>
+
+    <div class="form-grid">
+      <div>
+        <label for="saldoAwal">Saldo awal (Rp)</label>
+        <input id="saldoAwal" type="number" min="0" step="1000" value="100000">
+      </div>
+      <div>
+        <label for="tabunganHarian">Tabungan per hari (Rp)</label>
+        <input id="tabunganHarian" type="number" min="0" step="500" value="5000">
+      </div>
+      <div>
+        <label for="jumlahHari">Jumlah hari</label>
+        <input id="jumlahHari" type="number" min="1" max="10000" step="1" value="365">
+      </div>
+    </div>
+
+    <button type="button" onclick="hitungTabungan()">Hitung Tabungan</button>
+
+    <section class="result" aria-live="polite">
+      Total saldo setelah <span id="labelHari">365</span> hari:
+      <strong id="totalSaldo">Rp1.925.000</strong>
+    </section>
+
+    <h2>Riwayat Perkembangan Saldo</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Hari</th><th>Tabungan Hari Itu</th><th>Total Saldo</th></tr></thead>
+        <tbody id="riwayat"></tbody>
+      </table>
+    </div>
+    <p class="note">Catatan: Tabungan harian ditambahkan ke saldo pada akhir setiap hari. Tabel menampilkan saldo setelah setoran hari tersebut.</p>
+  </main>
+
+  <script>
+    const rupiah = angka => "Rp" + angka.toLocaleString("id-ID", { maximumFractionDigits: 0 });
+
+    function hitungTabungan() {
+      const saldoAwal = Number(document.getElementById("saldoAwal").value);
+      const tabunganHarian = Number(document.getElementById("tabunganHarian").value);
+      const jumlahHari = Number(document.getElementById("jumlahHari").value);
+
+      if (!Number.isFinite(saldoAwal) || !Number.isFinite(tabunganHarian) ||
+          saldoAwal < 0 || tabunganHarian < 0 ||
+          !Number.isInteger(jumlahHari) || jumlahHari < 1 || jumlahHari > 10000) {
+        alert("Periksa kembali input. Saldo dan tabungan tidak boleh negatif, jumlah hari harus 1–10.000.");
+        return;
+      }
+
+      let saldo = saldoAwal;
+      let baris = "";
+      for (let hari = 1; hari <= jumlahHari; hari++) {
+        saldo += tabunganHarian;
+        baris += `<tr><td>${hari}</td><td>${rupiah(tabunganHarian)}</td><td>${rupiah(saldo)}</td></tr>`;
+      }
+
+      document.getElementById("riwayat").innerHTML = baris;
+      document.getElementById("totalSaldo").textContent = rupiah(saldo);
+      document.getElementById("labelHari").textContent = jumlahHari;
+    }
+
+    hitungTabungan();
+  </script>
+</body>
+          </html>
+      
